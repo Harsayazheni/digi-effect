@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Digital Study Hours</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            text-align: center;
+        }
+        .filters {
+            margin: 20px 0;
+        }
+        .filters label, .filters select {
+            margin-right: 10px;
+        }
+        .chart-container {
+            position: relative;
+            width: 1000px;
+            height: 600px;
+            margin: auto;
+        }
+        #summary {
+            margin-top: 20px;
+            padding: 10px;
+            background: #f7f7f7;
+            border-radius: 8px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+              <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+          </div>
+        </div>
+    </nav>
+<div class="container">
+    
+    <h1>Digital Study Hours vs Test Score</h1>
+
+    <div class="filters">
+        <label for="ageFilter">Age:</label>
+        <select id="ageFilter"><option value="All">All</option></select>
+
+        <label for="genderFilter">Gender:</label>
+        <select id="genderFilter"><option value="All">All</option></select>
+
+        <label for="chartType">Chart Type:</label>
+        <select id="chartType">
+            <option value="scatter">Scatter Plot</option>
+            <option value="bar">Bar Chart (Avg Scores)</option>
+            <option value="line">Line Chart (Avg Scores)</option>
+        </select>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="chart"></canvas>
+    </div>
+
+    <div id="summary">
+        <h3>Summary</h3>
+        <p id="summaryText">Loading summary...</p>
+    </div>
+</div>
+<footer class="footer fade-in">
+        <p>&copy; 2025 Digital Learning Project. Dataset synthesized by AI. Developed by Harsayazheni, Priya and Mena Rossini.</p>
+    </footer>
+<script>
+let chartInstance;
+
+fetch('/data')
+.then(response => response.json())
+.then(data => {
+    const ageFilter = document.getElementById('ageFilter');
+    const genderFilter = document.getElementById('genderFilter');
+    const chartTypeSelect = document.getElementById('chartType');
+    const summaryText = document.getElementById('summaryText');
+
+    // Populate filters
+    Array.from(new Set(data.map(d => d.Age))).sort((a,b)=>a-b).forEach(a=>{
+        const option = document.createElement('option');
+        option.value = a; option.text = a;
+        ageFilter.appendChild(option);
+    });
+    Array.from(new Set(data.map(d => d.Gender))).forEach(g=>{
+        const option = document.createElement('option');
+        option.value = g; option.text = g;
+        genderFilter.appendChild(option);
+    });
+
+    function renderChart(filteredData, chartType="scatter"){
+        const ctx = document.getElementById('chart').getContext('2d');
+        if(chartInstance) chartInstance.destroy();
+
+        if(chartType === "scatter"){
+            chartInstance = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Digital Study Hours vs Test Score',
+                        data: filteredData.map(d=>({x:d.Study_Hours_Digital, y:d.Test_Score})),
+                        backgroundColor: 'rgba(255, 99, 132)',
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { title: { display: true, text: 'Study Hours (Digital)' } },
+                        y: { title: { display: true, text: 'Test Score (%)' }, min:0, max:100 }
+                    }
+                }
+            });
+        }
+        else {
+            // Group and average scores by study hours
+            const grouped = {};
+            filteredData.forEach(d=>{
+                if(!grouped[d.Study_Hours_Digital]) grouped[d.Study_Hours_Digital] = [];
+                grouped[d.Study_Hours_Digital].push(d.Test_Score);
+            });
+
+            const hours = Object.keys(grouped).map(Number).sort((a,b)=>a-b);
+            const avgScores = hours.map(h=>{
+                const arr = grouped[h];
+                return arr.reduce((a,b)=>a+b,0)/arr.length;
+            });
+
+            chartInstance = new Chart(ctx, {
+                type: chartType, 
+                data: {
+                    labels: hours,
+                    datasets: [{
+                        label: 'Avg Test Score',
+                        data: avgScores,
+                        backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        fill: chartType === "line"
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { title: { display: true, text: 'Study Hours (Digital)' } },
+                        y: { title: { display: true, text: 'Avg Test Score (%)' }, min:0, max:100 }
+                    }
+                }
+            });
+        }
+    }
+
+    // Summary function
+    function updateSummary(filteredData){
+        if(filteredData.length === 0){
+            summaryText.textContent = "No data available for the selected filters.";
+            return;
+        }
+        const avgHours = (filteredData.reduce((a,b)=>a+b.Study_Hours_Digital,0) / filteredData.length).toFixed(1);
+        const avgScore = (filteredData.reduce((a,b)=>a+b.Test_Score,0) / filteredData.length).toFixed(1);
+        summaryText.textContent = `Based on the selected filters, the average digital study hours are ${avgHours}, 
+        and the average test score is ${avgScore}%.`;
+    }
+
+    function filterData(){
+        const selectedAge = ageFilter.value;
+        const selectedGender = genderFilter.value;
+        const chartType = chartTypeSelect.value;
+
+        let filteredData = data;
+        if(selectedAge!=="All") filteredData = filteredData.filter(d=>d.Age==selectedAge);
+        if(selectedGender!=="All") filteredData = filteredData.filter(d=>d.Gender==selectedGender);
+
+        renderChart(filteredData, chartType);
+        updateSummary(filteredData);
+    }
+
+    // Event listeners
+    ageFilter.addEventListener('change', filterData);
+    genderFilter.addEventListener('change', filterData);
+    chartTypeSelect.addEventListener('change', filterData);
+
+    // Initial render
+    filterData();
+});
+</script>
+</body>
+</html>

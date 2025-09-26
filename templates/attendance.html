@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Attendance vs Test Score</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            text-align: center;
+        }
+        .filters {
+            margin: 20px 0;
+        }
+        .filters label, .filters select {
+            margin-right: 10px;
+        }
+        .chart-container {
+            position: relative;
+            width: 1000px;
+            height: 600px;
+            margin: auto;
+        }
+        h3{
+            text-align: left;
+        }
+        #summary {
+            margin-top: 20px;
+
+            background: #f7f7f7;
+            border-radius: 8px;
+            text-align: left;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+              <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+          </div>
+        </div>
+    </nav>
+<div class="container">
+    <h1>Attendance vs Test Score</h1>
+
+    <div class="filters">
+        <label>Age: <select id="ageFilter"><option value="All">All</option></select></label>
+        <label>Gender: <select id="genderFilter"><option value="All">All</option></select></label>
+        <label>Chart Type:
+            <select id="chartType">
+                <option value="scatter">Scatter Plot</option>
+                <option value="line">Line Chart</option>
+                <option value="pie">Pie Chart (Avg Test Score by Age)</option>
+            </select>
+        </label>
+    </div>
+
+    
+
+    <div class="chart-container">
+        <canvas id="chart" width="800" height="400"></canvas>
+    </div>
+    <h3>Summary</h3>
+    <div class="overall-insights" id="summary"></div>
+</div>
+<footer class="footer fade-in">
+        <p>&copy; 2025 Digital Learning Project. Dataset synthesized by AI. Developed by Harsayazheni, Priya and Mena Rossini.</p>
+    </footer>
+<script>
+let chartInstance;
+
+fetch('/data')
+.then(response=>response.json())
+.then(data=>{
+    const ageFilter = document.getElementById('ageFilter');
+    const genderFilter = document.getElementById('genderFilter');
+    const chartTypeSelect = document.getElementById('chartType');
+
+    // Populate filters
+    Array.from(new Set(data.map(d=>d.Age))).sort((a,b)=>a-b).forEach(a=>{
+        const option = document.createElement('option'); 
+        option.value=a; option.text=a;
+        ageFilter.appendChild(option);
+    });
+    Array.from(new Set(data.map(d=>d.Gender))).forEach(g=>{
+        const option = document.createElement('option'); 
+        option.value=g; option.text=g;
+        genderFilter.appendChild(option);
+    });
+
+    function updateSummary(filteredData){
+        const summaryDiv = document.getElementById('summary');
+        if(filteredData.length===0){
+            summaryDiv.innerHTML='<p>No data for selected filters</p>'; 
+            return;
+        }
+
+        const xValues = filteredData.map(d=>d.Attendance);
+        const yValues = filteredData.map(d=>d.Test_Score);
+
+        const avgX = (xValues.reduce((a,b)=>a+b,0)/xValues.length).toFixed(2);
+        const minX = Math.min(...xValues);
+        const maxX = Math.max(...xValues);
+
+        const avgY = (yValues.reduce((a,b)=>a+b,0)/yValues.length).toFixed(2);
+        const minY = Math.min(...yValues);
+        const maxY = Math.max(...yValues);
+
+        summaryDiv.innerHTML = `
+            <p>Average: Attendance=${avgX}%, Test Score=${avgY}%</p>
+            <p>Min: Attendance=${minX}%, Test Score=${minY}%</p>
+            <p>Max: Attendance=${maxX}%, Test Score=${maxY}%</p>
+        `;
+    }
+
+    function renderChart(filteredData, chartType="scatter"){
+        const ctx = document.getElementById('chart').getContext('2d');
+        if(chartInstance) chartInstance.destroy();
+
+        if(chartType==="scatter"){
+            chartInstance = new Chart(ctx,{
+                type:'scatter',
+                data:{
+                    datasets:[{
+                        label:'Attendance vs Test Score',
+                        data: filteredData.map(d=>({x:d.Attendance, y:d.Test_Score})),
+                        backgroundColor: filteredData.map(d=>d.Gender==='M'?'rgba(54,162,235,0.6)':'rgba(255,99,132,0.6)')
+                    }]
+                },
+                options:{
+                    responsive:true,
+                    maintainAspectRatio:false,
+                    plugins:{ tooltip:{ callbacks:{ label: ctx=>`Attendance: ${ctx.parsed.x}%, Test Score: ${ctx.parsed.y}%` } } },
+                    scales:{ x:{title:{display:true,text:'Attendance (%)'}}, y:{title:{display:true,text:'Test Score (%)'}, min:0, max:100} }
+                }
+            });
+        }
+        else if(chartType==="line"){
+            // Line chart for trend
+            const sortedData = [...filteredData].sort((a,b)=>a.Attendance-b.Attendance);
+            chartInstance = new Chart(ctx,{
+                type:'line',
+                data:{
+                    labels: sortedData.map(d=>d.Attendance),
+                    datasets:[{
+                        label:'Attendance vs Test Score',
+                        data: sortedData.map(d=>d.Test_Score),
+                        fill:false,
+                        borderColor:'rgba(255,99,132,0.8)',
+                        tension:0.2
+                    }]
+                },
+                options:{
+                    responsive:true,
+                    maintainAspectRatio:false,
+                    scales:{ x:{title:{display:true,text:'Attendance (%)'}}, y:{title:{display:true,text:'Test Score (%)'}, min:0, max:100} }
+                }
+            });
+        }
+        else if(chartType==="pie"){
+            // Pie chart by Age
+            const ageGroups = {};
+            filteredData.forEach(d=>{
+                if(!ageGroups[d.Age]) ageGroups[d.Age]=[];
+                ageGroups[d.Age].push(d.Test_Score);
+            });
+            const labels = Object.keys(ageGroups).sort((a,b)=>a-b);
+            const avgScores = labels.map(a=>{
+                const arr = ageGroups[a];
+                return arr.reduce((sum,val)=>sum+val,0)/arr.length;
+            });
+            const pinkTones = ['#FFC0CB','#FFB6C1','#FF69B4','#FF1493','#DB7093','#C71585'];
+
+            chartInstance = new Chart(ctx,{
+                type:'pie',
+                data:{
+                    labels: labels,
+                    datasets:[{
+                        label:'Average Test Score by Age',
+                        data: avgScores,
+                        backgroundColor: labels.map((_,i)=>pinkTones[i%pinkTones.length])
+                    }]
+                },
+                options:{ responsive:true, maintainAspectRatio:false }
+            });
+        }
+    }
+
+    function filterData(){
+        let filteredData = data;
+        if(ageFilter.value!=='All') filteredData = filteredData.filter(d=>d.Age==ageFilter.value);
+        if(genderFilter.value!=='All') filteredData = filteredData.filter(d=>d.Gender==genderFilter.value);
+        const chartType = chartTypeSelect.value;
+        renderChart(filteredData, chartType);
+        updateSummary(filteredData);
+    }
+
+    ageFilter.addEventListener('change', filterData);
+    genderFilter.addEventListener('change', filterData);
+    chartTypeSelect.addEventListener('change', filterData);
+
+    filterData();
+});
+</script>
+</body>
+</html>

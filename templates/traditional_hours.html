@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Traditional Study Hours vs Test Score</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            text-align: center;
+        }
+        .filters {
+            margin: 20px 0;
+        }
+        .filters label, .filters select {
+            margin-right: 10px;
+        }
+        .chart-container {
+            position: relative;
+            width: 1000px;
+            height: 600px;
+            margin: auto;
+        }
+        #summary {
+            margin-top: 20px;
+            padding: 10px;
+            background: #f7f7f7;
+            border-radius: 8px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+              <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+          </div>
+        </div>
+    </nav>
+<div class="container">
+    
+    <h1>Traditional Study Hours vs Test Score</h1>
+
+    <div class="filters">
+        <label>Age: 
+            <select id="ageFilter"><option value="All">All</option></select>
+        </label>
+        <label>Gender: 
+            <select id="genderFilter"><option value="All">All</option></select>
+        </label>
+        <label>Chart Type:
+            <select id="chartType">
+                <option value="scatter">Scatter Plot</option>
+                <option value="bar">Bar Chart (Avg Scores)</option>
+                <option value="line">Line Chart (Avg Scores)</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="chart"></canvas>
+    </div>
+
+    <div id="summary">
+        <h3>Summary</h3>
+        <p id="summaryText">Loading summary...</p>
+    </div>
+</div>
+<footer class="footer fade-in">
+        <p>&copy; 2025 Digital Learning Project. Dataset synthesized by AI. Developed by Harsayazheni, Priya and Mena Rossini.</p>
+    </footer>
+<script>
+let chartInstance;
+
+fetch('/data')
+.then(response => response.json())
+.then(data => {
+    const ageFilter = document.getElementById('ageFilter');
+    const genderFilter = document.getElementById('genderFilter');
+    const chartTypeSelect = document.getElementById('chartType');
+    const summaryText = document.getElementById('summaryText');
+
+    // Populate filters
+    Array.from(new Set(data.map(d => d.Age))).sort((a,b)=>a-b).forEach(a=>{
+        const option = document.createElement('option');
+        option.value = a; option.text = a;
+        ageFilter.appendChild(option);
+    });
+    Array.from(new Set(data.map(d => d.Gender))).forEach(g=>{
+        const option = document.createElement('option');
+        option.value = g; option.text = g;
+        genderFilter.appendChild(option);
+    });
+
+    // Summary updater
+    function updateSummary(filteredData){
+        if(filteredData.length===0){
+            summaryText.textContent = "No data for selected filters.";
+            return;
+        }
+        const xValues = filteredData.map(d=>d.Study_Hours_Traditional);
+        const yValues = filteredData.map(d=>d.Test_Score);
+
+        const avgX = (xValues.reduce((a,b)=>a+b,0)/xValues.length).toFixed(2);
+        const minX = Math.min(...xValues);
+        const maxX = Math.max(...xValues);
+
+        const avgY = (yValues.reduce((a,b)=>a+b,0)/yValues.length).toFixed(2);
+        const minY = Math.min(...yValues);
+        const maxY = Math.max(...yValues);
+
+        summaryText.innerHTML = `
+            <b>Study Hours</b> → Avg: ${avgX}, Min: ${minX}, Max: ${maxX}<br>
+            <b>Test Score</b> → Avg: ${avgY}, Min: ${minY}, Max: ${maxY}
+        `;
+    }
+
+    // Chart rendering
+    function renderChart(filteredData, chartType="scatter"){
+        const ctx = document.getElementById('chart').getContext('2d');
+        if(chartInstance) chartInstance.destroy();
+
+        if(chartType === "scatter"){
+            chartInstance = new Chart(ctx,{
+                type:'scatter',
+                data:{
+                    datasets:[{
+                        label:'Traditional Study Hours vs Test Score',
+                        data: filteredData.map(d=>({x:d.Study_Hours_Traditional, y:d.Test_Score})),
+                        backgroundColor: filteredData.map(d => 
+                            d.Gender==='M' ? 'rgba(54, 162, 235, 0.6)' : 'rgba(255, 99, 132, 0.6)'
+                        )
+                    }]
+                },
+                options:{
+                    responsive:true,
+                    maintainAspectRatio:false,
+                    plugins:{
+                        tooltip:{ callbacks:{
+                            label: ctx => `X: ${ctx.parsed.x}, Y: ${ctx.parsed.y}`
+                        }}
+                    },
+                    scales:{
+                        x:{title:{display:true,text:'Traditional Study Hours'}},
+                        y:{title:{display:true,text:'Test Score (%)'}, min:0, max:100}
+                    }
+                }
+            });
+        } 
+        else {
+            // Group by Study Hours for avg scores
+            const grouped = {};
+            filteredData.forEach(d=>{
+                if(!grouped[d.Study_Hours_Traditional]) grouped[d.Study_Hours_Traditional] = [];
+                grouped[d.Study_Hours_Traditional].push(d.Test_Score);
+            });
+
+            const hours = Object.keys(grouped).map(Number).sort((a,b)=>a-b);
+            const avgScores = hours.map(h=>{
+                const arr = grouped[h];
+                return arr.reduce((a,b)=>a+b,0)/arr.length;
+            });
+
+            chartInstance = new Chart(ctx, {
+                type: chartType, // bar or line
+                data: {
+                    labels: hours,
+                    datasets: [{
+                        label: 'Avg Test Score',
+                        data: avgScores,
+                        backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        fill: chartType === "line"
+                    }]
+                },
+                options: {
+                    responsive:true,
+                    maintainAspectRatio:false,
+                    scales: {
+                        x: { title: { display:true, text:'Traditional Study Hours' } },
+                        y: { title: { display:true, text:'Avg Test Score (%)' }, min:0, max:100 }
+                    }
+                }
+            });
+        }
+
+        updateSummary(filteredData);
+    }
+
+    // Filtering
+    function filterData(){
+        let filteredData = data;
+        if(ageFilter.value!=='All') filteredData = filteredData.filter(d=>d.Age==ageFilter.value);
+        if(genderFilter.value!=='All') filteredData = filteredData.filter(d=>d.Gender==genderFilter.value);
+        renderChart(filteredData, chartTypeSelect.value);
+    }
+
+    // Listeners
+    ageFilter.addEventListener('change', filterData);
+    genderFilter.addEventListener('change', filterData);
+    chartTypeSelect.addEventListener('change', filterData);
+
+    // Init
+    renderChart(data, chartTypeSelect.value);
+});
+</script>
+</body>
+</html>

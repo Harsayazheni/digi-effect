@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DigiEffect</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+              <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+          </div>
+            <ul class="nav-links">
+                <li><a href="#about">About</a></li>
+                <li><a href="#importance">Why It Matters</a></li>
+                <li><a href="#visualizations">Visualizations</a></li>
+                <li><a href="#methodology">Methodology</a></li>
+                <li><a href="#team">Team</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <section id="about" class="intro fade-in">
+            <h1>Impact of Digital Learning on Students</h1>
+            <p>
+                Digital learning is transforming education, enabling students to access knowledge anywhere, anytime. 
+                This project explores the effects of digital study hours, engagement, satisfaction, and attendance on student performance.
+            </p>
+        </section>
+
+        <section id="importance" class="key-insights fade-in">
+            <h2>Why Digital Learning Matters</h2>
+            <div class="importance-cards">
+                <div class="importance-card">
+                    <h3>Flexible Learning</h3>
+                    <p>Students can learn at their own pace and revisit lessons anytime.</p>
+                </div>
+                <div class="importance-card">
+                    <h3>Engagement Tracking</h3>
+                    <p>Digital platforms allow monitoring student interaction for better support.</p>
+                </div>
+                <div class="importance-card">
+                    <h3>Data-Driven Insights</h3>
+                    <p>Analysis of performance data helps optimize learning outcomes.</p>
+                </div>
+                <div class="importance-card">
+                    <h3>Accessibility</h3>
+                    <p>Students from different locations can access high-quality learning resources.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="visualizations" class="key-insights fade-in">
+            <h2>Interactive Visualizations</h2>
+            <p>Click on any card below to explore digital learning factors and their effect on performance:</p>
+            <div class="cards">
+                <a href="/digital-hours" class="card hover-zoom">
+                    <h2>Digital Study Hours vs Test Scores</h2>
+                    <p>Visualize how digital study hours affect test scores.</p>
+                </a>
+                <a href="/traditional-hours" class="card hover-zoom">
+                    <h2>Traditional Study Hours vs Test Score</h2>
+                    <p>Compare impact of traditional study hours with digital learning.</p>
+                </a>
+                <a href="/engagement" class="card hover-zoom">
+                    <h2>Engagement vs Test Score</h2>
+                    <p>See the relationship between student engagement and performance.</p>
+                </a>
+                <a href="/attendance" class="card hover-zoom">
+                    <h2>Attendance vs Test Score</h2>
+                    <p>See how attendance affects student performance.</p>
+                </a>
+                <a href="/satisfaction" class="card hover-zoom">
+                    <h2>Satisfaction Levels</h2>
+                    <p>Analyze student satisfaction with digital learning.</p>
+                </a>
+            </div>
+        </section>
+
+        <section id="methodology" class="fade-in">
+            <h2>Methodology</h2>
+            <p>
+                This project analyzes a structured dataset capturing various factors that influence student learning, including <strong>age, gender, study hours (digital and traditional), engagement scores, attendance records, satisfaction levels, and test scores</strong>.
+            </p>
+            <p>
+                The data was cleaned and standardized to ensure accuracy and reliability. Missing values were handled appropriately, and numeric features were normalized for comparability. Descriptive statistics were computed to identify trends and detect outliers.
+            </p>
+            <p>
+                Visualizations, primarily scatter plots, were designed to examine correlations between variables. Filters for age and gender provide interactive exploration of subgroups, highlighting insights into how different cohorts respond to digital learning initiatives. Each visualization includes dynamic interactivity, such as hover tooltips and color-coded markers, to enhance interpretability.
+            </p>
+            <p>
+                The methodology emphasizes clarity, accuracy, and actionable insights, ensuring that educators, policymakers, and students can understand patterns and make informed decisions. By combining statistical analysis with interactive visualizations, this project provides a comprehensive overview of the impact of digital learning on student performance.
+            </p>
+        </section>
+
+        <section id="team" class="team-section fade-in">
+            <h2>Meet the Developers</h2>
+            <p>Our team combined expertise in development, design, and data analysis to bring this project to life:</p>
+            <div class="team-cards">
+                <div class="team-card hover-zoom">
+                    <h3>Harsayazheni P Y</h3>
+                    <p>212222040052</p>
+                </div>
+                <div class="team-card hover-zoom">
+                    <h3>Priya R</h3>
+                    <p>212222040124</p>
+                </div>
+                <div class="team-card hover-zoom">
+                    <h3>Mena Rossini R</h3>
+                    <p>21222204099</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer class="footer fade-in">
+        <p>&copy; 2025 Digital Learning Project. Dataset synthesized by AI. Developed by Harsayazheni, Priya and Mena Rossini.</p>
+    </footer>
+
+    <script>
+        document.querySelectorAll('.nav-links a').forEach(anchor => {
+            anchor.addEventListener('click', function(e){
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+
+</body>
+</html>

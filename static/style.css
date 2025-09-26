@@ -1,0 +1,135 @@
+:root {
+    --primary: #5DADE2;
+    --primary-light: #D6EAF8;
+    --primary-dark: #1B4F72;
+    --neutral-white: #ffffff;
+    --neutral-light: #f7f9f9;
+}
+
+body {
+    font-family: 'Roboto', Arial, sans-serif;
+    background-color: var(--neutral-light);
+    margin: 0;
+    padding: 0;
+    color: var(--primary-dark);
+    scroll-behavior: smooth;
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px 0;
+}
+
+.navbar {
+    width: 100%;
+    background-color: var(--primary);
+    padding: 15px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.navbar .logo img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+.nav-container {
+    width: 90%;
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 25px;
+}
+
+.nav-links li a {
+    color: var(--neutral-white);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s, transform 0.3s;
+}
+
+.nav-links li a:hover {
+    color: var(--primary-light);
+    transform: scale(1.1);
+}
+
+.cards, .importance-cards, .team-cards, .stats-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.card, .importance-card, .team-card, .stats-card {
+    background-color: var(--primary-light);
+    padding: 25px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    transition: transform 0.3s, box-shadow 0.3s, background-color 0.3s;
+}
+
+.card:hover, .importance-card:hover, .team-card:hover, .stats-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 14px 28px rgba(0,0,0,0.12);
+    background-color: var(--neutral-white);
+}
+
+.card h2, .importance-card h3, .team-card h3, .stats-card h3 {
+    color: var(--primary-dark);
+    margin-bottom: 10px;
+}
+
+.card p, .importance-card p, .team-card p, .stats-card p {
+    color: var(--primary-dark);
+    line-height: 1.5;
+}
+
+.stats-card h3 {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.stats-card p { font-size: 1rem; }
+
+.footer {
+    background-color: var(--primary);
+    color: var(--neutral-white);
+    text-align: center;
+    padding: 25px 0;
+    margin-top: 40px;
+    font-size: 0.9rem;
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.1);
+}
+
+.hover-zoom { transition: transform 0.3s; }
+.hover-zoom:hover { transform: scale(1.03); }
+
+@media (max-width: 600px) { 
+    .nav-links { flex-direction: column; gap: 12px; } 
+}
+.cards a,
+.cards a:visited {
+    color: inherit;
+    text-decoration: none;
+    display: block;
+}
+
+/* Make Satisfaction card span full width */
+.cards a:last-child {
+    grid-column: 1 / -1;
+}

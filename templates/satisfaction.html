@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Satisfaction Levels</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        h1{
+            text-align: center;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            text-align: center;
+        }
+        .filters {
+            margin: 20px 0;
+        }
+        .filters label, .filters select {
+            margin-right: 10px;
+        }
+        .chart-container {
+            position: relative;
+            width: 1000px;
+            height: 600px;
+            margin: auto;
+        }
+        #summary {
+            margin-top: 20px;
+            padding: 10px;
+            background: #f7f7f7;
+            border-radius: 8px;
+            text-align: center;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+     <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+              <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+          </div>
+        </div>
+    </nav>
+    <div class="container">
+        <h1>Satisfaction Levels</h1>
+
+
+        <div id="summary" class="summary"></div>
+
+        <div style="position: relative; height:400px; width:100%;">
+            <canvas id="chart"></canvas>
+        </div>
+    </div>
+<footer class="footer fade-in">
+        <p>&copy; 2025 Digital Learning Project. Dataset synthesized by AI. Developed by Harsayazheni, Priya and Mena Rossini.</p>
+    </footer>
+    <script src="{{ url_for('static', filename='satisfaction.js') }}"></script>
+</body>
+</html>
